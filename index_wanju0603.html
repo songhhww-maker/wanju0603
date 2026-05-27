@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>완주군 청년 정책 토론 슬라이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+  :root {
+    --navy: #08111F;
+    --navy-mid: #0E1E35;
+    --green: #18542A;
+    --green-light: #1E6B35;
+    --green-glow: #2A8A47;
+    --yellow: #FFC926;
+    --yellow-soft: #FFD85C;
+    --white: #F2EDE4;
+    --muted: #8A9BAE;
+    --slate: #1C2E45;
+    --border: rgba(255,201,38,0.15);
+    --card: rgba(255,255,255,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--navy);
+    font-family: 'Pretendard', 'Noto Serif KR', sans-serif;
+    color: var(--white);
+    overflow: hidden;
+  }
+
+  /* ─── DECK WRAPPER ─── */
+  #deck {
+    width: 100%; height: 100%;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.55s ease, transform 0.55s ease;
+    transform: translateX(40px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: clamp(24px, 5vw, 60px) clamp(20px, 6vw, 80px);
+    padding-bottom: 80px;
+  }
+  .slide.active {
+    opacity: 1; pointer-events: all;
+    transform: translateX(0);
+  }
+  .slide.exit {
+    opacity: 0; transform: translateX(-40px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  /* ─── GRID NOISE BACKGROUND ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 70% 20%, rgba(24,84,42,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 10% 80%, rgba(255,201,38,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* ─── NAV ─── */
+  #nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 clamp(20px, 5vw, 60px);
+    background: linear-gradient(to top, rgba(8,17,31,0.98), transparent);
+    z-index: 100;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--yellow);
+    padding: 8px 18px;
+    border-radius: 40px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { background: rgba(255,201,38,0.12); border-color: rgba(255,201,38,0.4); }
+  .nav-btn:disabled { opacity: 0.25; cursor: default; }
+
+  #dots {
+    display: flex; gap: 6px; align-items: center;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer; transition: all 0.25s;
+  }
+  .dot.on { background: var(--yellow); width: 20px; border-radius: 3px; }
+
+  #slide-counter {
+    font-size: 12px; color: var(--muted); min-width: 48px; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ─── KEYBOARD HINT ─── */
+  #hint {
+    position: fixed; top: 16px; right: 20px;
+    font-size: 11px; color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px; padding: 4px 10px;
+    z-index: 100; letter-spacing: 0.04em;
+  }
+
+  /* ─── TYPOGRAPHY UTILITIES ─── */
+  .label {
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--yellow); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .label::before {
+    content: ''; display: block;
+    width: 20px; height: 2px; background: var(--yellow);
+    border-radius: 2px;
+  }
+
+  h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(32px, 6vw, 72px);
+    font-weight: 900; line-height: 1.1;
+    letter-spacing: -0.02em; color: var(--white);
+  }
+  h2 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(22px, 4vw, 44px);
+    font-weight: 700; line-height: 1.2;
+    color: var(--white);
+  }
+  h3 {
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 700; color: var(--white);
+    line-height: 1.3;
+  }
+  p, li {
+    font-size: clamp(13px, 1.6vw, 15px);
+    line-height: 1.8; color: rgba(242,237,228,0.82);
+  }
+
+  .accent { color: var(--yellow); }
+  .green-accent { color: #5FD87A; }
+
+  /* ─── SLIDE 1: COVER ─── */
+  #s1 {
+    justify-content: center;
+    background: radial-gradient(ellipse 120% 80% at 60% 50%, rgba(24,84,42,0.22) 0%, transparent 65%);
+  }
+  #s1 .eyebrow {
+    font-size: 12px; letter-spacing: 0.2em;
+    color: var(--yellow); margin-bottom: 24px;
+    font-weight: 700; text-transform: uppercase;
+  }
+  #s1 h1 { margin-bottom: 20px; max-width: 800px; }
+  #s1 .sub {
+    font-size: clamp(14px, 2vw, 18px);
+    color: var(--muted); max-width: 560px;
+    line-height: 1.7; margin-bottom: 40px;
+  }
+  #s1 .tags {
+    display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  #s1 .tag {
+    background: rgba(255,201,38,0.1);
+    border: 1px solid rgba(255,201,38,0.3);
+    color: var(--yellow); border-radius: 30px;
+    padding: 6px 16px; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .hero-num {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(80px, 18vw, 200px);
+    font-weight: 900; line-height: 0.9;
+    color: rgba(255,201,38,0.07);
+    position: absolute; right: -20px; bottom: 60px;
+    letter-spacing: -0.04em;
+    pointer-events: none; user-select: none;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 20px 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(255,201,38,0.2); }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px; margin-top: 24px;
+  }
+
+  .card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .badge {
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .badge.dem { background: rgba(59,130,246,0.2); color: #7EC8FF; border: 1px solid rgba(59,130,246,0.3); }
+  .badge.ppp { background: rgba(239,68,68,0.2); color: #FF9898; border: 1px solid rgba(239,68,68,0.3); }
+  .badge.ind { background: rgba(168,85,247,0.2); color: #D4A8FF; border: 1px solid rgba(168,85,247,0.3); }
+
+  .card ul { padding-left: 0; list-style: none; }
+  .card ul li {
+    padding: 5px 0;
+    padding-left: 16px;
+    position: relative;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .card ul li:last-child { border-bottom: none; }
+  .card ul li::before {
+    content: '›'; position: absolute; left: 0;
+    color: var(--yellow); font-weight: 700;
+  }
+
+  .card .amount {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 900; color: var(--yellow);
+    line-height: 1;
+  }
+  .card .amount small { font-size: 13px; color: var(--muted); font-family: 'Pretendard'; }
+
+  /* ─── COMPARISON TABLE ─── */
+  .table-wrap { overflow-x: auto; margin-top: 20px; }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13px; min-width: 600px;
+  }
+  thead tr {
+    background: rgba(255,201,38,0.08);
+    border-bottom: 2px solid rgba(255,201,38,0.2);
+  }
+  th {
+    padding: 12px 16px; text-align: left;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; color: var(--yellow);
+    text-transform: uppercase;
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: rgba(242,237,228,0.82); line-height: 1.6;
+    vertical-align: top;
+  }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  td:first-child { font-weight: 700; color: var(--white); }
+
+  /* ─── AXIS BLOCKS ─── */
+  .axis-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-top: 24px;
+  }
+  .axis-block {
+    border-radius: 16px; padding: 24px;
+    position: relative; overflow: hidden;
+  }
+  .axis-block::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+  }
+  .axis-a { background: rgba(24,84,42,0.25); border: 1px solid rgba(95,216,122,0.2); }
+  .axis-a::before { background: linear-gradient(to right, #5FD87A, #18542A); }
+  .axis-b { background: rgba(255,201,38,0.1); border: 1px solid rgba(255,201,38,0.25); }
+  .axis-b::before { background: linear-gradient(to right, var(--yellow), #FF9900); }
+  .axis-c { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25); }
+  .axis-c::before { background: linear-gradient(to right, #7EC8FF, #3B82F6); }
+
+  .axis-icon {
+    font-size: 28px; margin-bottom: 12px;
+  }
+  .axis-block h3 { font-size: 17px; margin-bottom: 8px; }
+  .axis-block p { font-size: 13px; }
+
+  /* ─── DISCUSSION ─── */
+  .q-list { margin-top: 20px; }
+  .q-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 18px 20px;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-left: 3px solid var(--yellow);
+    border-radius: 0 12px 12px 0;
+    margin-bottom: 12px;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+  .q-item:hover {
+    background: rgba(255,201,38,0.06);
+    border-left-color: var(--yellow-soft);
+  }
+  .q-num {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 22px; font-weight: 900;
+    color: rgba(255,201,38,0.3); line-height: 1;
+    min-width: 32px;
+  }
+  .q-text { font-size: 14px; line-height: 1.7; }
+  .q-text strong { color: var(--white); display: block; margin-bottom: 4px; font-size: 15px; }
+
+  /* ─── TIMELINE / LAYER DIAGRAM ─── */
+  .layer-stack {
+    display: flex; flex-direction: column;
+    gap: 10px; margin-top: 20px;
+  }
+  .layer {
+    border-radius: 12px; padding: 16px 20px;
+    display: flex; align-items: flex-start; gap: 16px;
+  }
+  .layer-1 { background: rgba(168,85,247,0.12); border: 1px solid rgba(168,85,247,0.25); }
+  .layer-2 { background: rgba(24,84,42,0.2); border: 1px solid rgba(95,216,122,0.2); margin-left: 24px; }
+  .layer-3 { background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); margin-left: 48px; }
+
+  .layer-icon { font-size: 22px; min-width: 32px; }
+  .layer-content h3 { font-size: 15px; margin-bottom: 4px; }
+  .layer-content p { font-size: 12px; }
+
+  /* ─── STAT ROW ─── */
+  .stat-row {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    margin: 20px 0;
+  }
+  .stat-box {
+    flex: 1; min-width: 120px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 20px;
+    text-align: center;
+  }
+  .stat-box .val {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(22px, 3.5vw, 36px);
+    font-weight: 900; color: var(--yellow);
+    line-height: 1;
+  }
+  .stat-box .val-label {
+    font-size: 11px; color: var(--muted);
+    margin-top: 6px; letter-spacing: 0.06em;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  .slide::-webkit-scrollbar { width: 4px; }
+  .slide::-webkit-scrollbar-track { background: transparent; }
+  .slide::-webkit-scrollbar-thumb { background: rgba(255,201,38,0.2); border-radius: 2px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .layer-2 { margin-left: 12px; }
+    .layer-3 { margin-left: 24px; }
+    #hint { display: none; }
+    table { font-size: 12px; }
+    th, td { padding: 8px 10px; }
+  }
+
+  /* ─── ENTER ANIMATION ─── */
+  .slide.active .anim-in {
+    animation: fadeUp 0.5s ease both;
+  }
+  .anim-in:nth-child(2) { animation-delay: 0.08s; }
+  .anim-in:nth-child(3) { animation-delay: 0.16s; }
+  .anim-in:nth-child(4) { animation-delay: 0.24s; }
+  .anim-in:nth-child(5) { animation-delay: 0.32s; }
+  .anim-in:nth-child(6) { animation-delay: 0.40s; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* divider */
+  .divider {
+    width: 40px; height: 3px;
+    background: linear-gradient(to right, var(--yellow), rgba(255,201,38,0.2));
+    border-radius: 2px; margin: 16px 0 24px;
+  }
+
+  /* highlight box */
+  .hl-box {
+    background: rgba(255,201,38,0.07);
+    border: 1px solid rgba(255,201,38,0.2);
+    border-radius: 12px; padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 14px; line-height: 1.7;
+  }
+  .hl-box strong { color: var(--yellow); }
+
+  /* two-col */
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px; margin-top: 20px;
+  }
+
+  /* slide progress bar */
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: var(--yellow);
+    z-index: 200;
+    transition: width 0.4s ease;
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar" style="width:0%"></div>
+<div id="hint">← → 키보드 탐색</div>
+
+<div id="deck">
+
+  <!-- ════ SLIDE 1: COVER ════ -->
+  <div class="slide active" id="s1">
+    <div class="eyebrow anim-in">제9회 전국동시지방선거 · 2026. 6. 3</div>
+    <h1 class="anim-in">완주군 <span class="accent">청년 정책</span><br>종합 분석</h1>
+    <p class="sub anim-in">지역 소멸 위기 대응과 청년 정책의 다층적 정렬 —<br>도지사 · 군수 · 군의원 공약을 입체적으로 들여다봅니다.</p>
+    <div class="tags anim-in">
+      <span class="tag">도지사 3인 비교</span>
+      <span class="tag">완주군수 2인 비교</span>
+      <span class="tag">군의원 공약</span>
+      <span class="tag">3대 정책 축</span>
+      <span class="tag">토론 포인트</span>
+    </div>
+    <div class="hero-num">9</div>
+  </div>
+
+  <!-- ════ SLIDE 2: CONTEXT ════ -->
+  <div class="slide" id="s2">
+    <div class="label anim-in">배경</div>
+    <h2 class="anim-in">왜 지금, 완주군 청년 정책인가?</h2>
+    <div class="divider anim-in"></div>
+    <div class="stat-row anim-in">
+      <div class="stat-box"><div class="val">도농복합</div><div class="val-label">수소 산업 + 전통 농촌 공존</div></div>
+      <div class="stat-box"><div class="val">인구 유출</div><div class="val-label">청년 정착이 핵심 과제</div></div>
+      <div class="stat-box"><div class="val">제13조</div><div class="val-label">청년기본조례 청년정책협의체</div></div>
+    </div>
+    <div class="card-grid anim-in">
+      <div class="card">
+        <div class="card-header"><span style="font-size:22px">🏭</span><h3>산업 기반</h3></div>
+        <ul>
+          <li>봉동읍 현대자동차 전주공장</li>
+          <li>수소특화 국가산단 (조성 예정)</li>
+          <li>새만금 RE100·피지컬AI 거점과 연동</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><span style="font-size:22px">📋</span><h3>제도적 틀</h3></div>
+        <ul>
+          <li>「완주군 청년기본조례」 기반</li>
+          <li>청년정책협의체 운영</li>
+          <li>광역-기초-기초의회 3단 연계 필요</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><span style="font-size:22px">🔑</span><h3>선거의 의미</h3></div>
+        <ul>
+          <li>지역 지속 가능성의 전환점</li>
+          <li>일자리·주거·돌봄 3축 구체화</li>
+          <li>청년 가처분 소득 확대 경쟁</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hl-box anim-in">
+      <strong>핵심 질문:</strong> 도정의 기업 유치 성과가 완주군 내 청년 채용 쿼터로 연결되는 <strong>광역-기초 간 정책 패키지 딜</strong>이 실현될 수 있을까?
+    </div>
+  </div>
+
+  <!-- ════ SLIDE 3: 도지사 ════ -->
+  <div class="slide" id="s3">
+    <div class="label anim-in">전북특별자치도지사 후보</div>
+    <h2 class="anim-in">거시적 일자리 동력 — 3인 비교</h2>
+    <div class="divider anim-in"></div>
+    <div class="card-grid anim-in" style="grid-template-columns: repeat(auto-fit, minmax(260px,1fr))">
+
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:20px">🏗</span>
+          <div>
+            <h3>이원택</h3>
+            <span class="badge dem">더불어민주당</span>
+          </div>
+        </div>
+        <div class="card" style="background:rgba(59,130,246,0.06); border:none; padding:12px 16px; margin-bottom:12px; border-radius:10px;">
+          <div class="amount">15조 원<small>+ 5,000억</small></div>
+          <div style="font-size:11px; color:var(--muted); margin-top:4px;">전북성장공사 + 국민성장펀드</div>
+        </div>
+        <ul>
+          <li>스타기업 100개 육성 (연매출 1,000억↑)</li>
+          <li>RE100 선도산단 + 피지컬AI 거점</li>
+          <li>대학 연계 청년 채용 의무화</li>
+          <li>수익의 청년 일자리 재투자</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:20px">💰</span>
+          <div>
+            <h3>양정무</h3>
+            <span class="badge ppp">국민의힘</span>
+          </div>
+        </div>
+        <div class="card" style="background:rgba(239,68,68,0.06); border:none; padding:12px 16px; margin-bottom:12px; border-radius:10px;">
+          <div class="amount">1억 원<small>/신생아</small></div>
+          <div style="font-size:11px; color:var(--muted); margin-top:4px;">10년간 월 80만원 + 민생지원금 200만원</div>
+        </div>
+        <ul>
+          <li>신생아 1인 10년 총 1억 보조금</li>
+          <li>도민 1인 200만원 민생지원금</li>
+          <li>비응항 국제 물류·에너지 허브</li>
+          <li>독자 원자로 에너지 자립 기반</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:20px">🤖</span>
+          <div>
+            <h3>김관영</h3>
+            <span class="badge ind">무소속</span>
+          </div>
+        </div>
+        <div class="card" style="background:rgba(168,85,247,0.06); border:none; padding:12px 16px; margin-bottom:12px; border-radius:10px;">
+          <div class="amount">1만 명<small>AI인재</small></div>
+          <div style="font-size:11px; color:var(--muted); margin-top:4px;">청년 AI CEO 1,000명 + 전북 AI 패스</div>
+        </div>
+        <ul>
+          <li>신산업 AI 인재 1만 명 육성</li>
+          <li>청년 정착 패키지 (주거·자산·문화)</li>
+          <li>스마트업 패키지 — 14개 시군 실증</li>
+          <li>현대차 9조 + 피지컬AI 1조 연계</li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="hl-box anim-in" style="margin-top:16px;">
+      <strong>공통 키워드:</strong> 현대차 새만금 9조 원 투자 · 피지컬 AI · RE100 산단 — 세 후보 모두 동일 자원을 활용하지만 <strong>접근 전략(공공금융 / 직접지원 / AI인재)</strong>이 다릅니다.
+    </div>
+  </div>
+
+  <!-- ════ SLIDE 4: 군수 ════ -->
+  <div class="slide" id="s4">
+    <div class="label anim-in">완주군수 후보</div>
+    <h2 class="anim-in">정주 여건 + 청년 자립 생태계</h2>
+    <div class="divider anim-in"></div>
+    <div class="two-col anim-in">
+
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:22px">🌱</span>
+          <div>
+            <h3>유희태 후보</h3>
+            <span class="badge dem">더불어민주당</span>
+          </div>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">민선 8기 수소국가산단 유치 성과 계승</p>
+        <ul>
+          <li>청년친화도시 국무조정실 지정 추진</li>
+          <li>공공기관 행정인턴십 신규 운영</li>
+          <li>국가자격시험 응시료 지원</li>
+          <li>남성 육아휴직 장려금 지급</li>
+          <li>초등 방과후 365 돌봄 체계</li>
+          <li>여성 청소년 생리대 + 산후조리원</li>
+          <li><strong class="accent">햇빛연금마을</strong> — 태양광 발전 수익 협동조합 배분</li>
+          <li>고유가 피해지원금 30만 원</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:22px">⚡</span>
+          <div>
+            <h3>국영석 후보</h3>
+            <span class="badge ind">무소속</span>
+          </div>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">군민 중심 자립 경제 모델 구축</p>
+        <ul>
+          <li>수소산단 연계 맞춤형 청년 기술 인재 양성</li>
+          <li><strong class="accent">완주형 창업밸리</strong> — 로컬 자원 기반 창업</li>
+          <li>K-로컬 디저트 중심지 조성</li>
+          <li>청년 독립 응원 주거복지</li>
+          <li>1인 가구 지원센터 설립</li>
+          <li>응급실·소아과·분만실 갖춘 공공의료원</li>
+          <li><strong class="accent">완주형 탄소연금</strong> — 탄소배출권 거래 활용 전군민 배당</li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="hl-box anim-in">
+      두 군수 후보의 <strong>기본소득형 연금 실험</strong>(햇빛연금 vs. 탄소연금)은 청년 농민과 창업가의 초기 정착 안전망으로 주목됩니다. <strong>지속 가능성</strong>과 <strong>재원 조달 구체성</strong>이 핵심 검증 포인트입니다.
+    </div>
+  </div>
+
+  <!-- ════ SLIDE 5: 군의원 ════ -->
+  <div class="slide" id="s5">
+    <div class="label anim-in">완주군의원 — 나 선거구</div>
+    <h2 class="anim-in">최광호 후보 — 생활 밀착 조례 혁신</h2>
+    <div class="divider anim-in"></div>
+    <p class="anim-in" style="color:var(--muted); font-size:13px;">봉동읍·용진읍 포함 나 선거구 / 제9대 군의회 청년의원·부의장 역임</p>
+
+    <div class="card-grid anim-in" style="margin-top:20px; grid-template-columns: repeat(auto-fit, minmax(230px,1fr))">
+      <div class="card">
+        <div class="axis-icon">🏢</div>
+        <h3>청년센터 기능 강화</h3>
+        <div class="divider" style="width:24px; height:2px;"></div>
+        <p>단순 커뮤니티 공간 → <strong>청년 정책 통합 수급 플랫폼</strong> 재정립. 청년정책협의체 지원 및 단체 협력망 공고화.</p>
+      </div>
+      <div class="card">
+        <div class="axis-icon">📝</div>
+        <h3>취업 비용 지원</h3>
+        <div class="divider" style="width:24px; height:2px;"></div>
+        <p><strong>국가자격시험 응시료 지원 조례</strong> 제정. 전주시 통근·통학 완주 청년을 위한 <strong>대중교통비 지원 특별 정책</strong>.</p>
+      </div>
+      <div class="card">
+        <div class="axis-icon">👶</div>
+        <h3>출산·교육 복지</h3>
+        <div class="divider" style="width:24px; height:2px;"></div>
+        <p>관내 <strong>산후조리비 지원금 범위 확대</strong>. 청소년 대상 AI 미래 교육 환경 조성. 가족 동반 정착 여건 강화.</p>
+      </div>
+      <div class="card">
+        <div class="axis-icon">⚽</div>
+        <h3>의정 성과 (기 발의)</h3>
+        <div class="divider" style="width:24px; height:2px;"></div>
+        <p>완주군 <strong>스포츠 마케팅 지원 조례</strong> 발의 (전지훈련팀 유치 → 상권 활성화). 민간위탁 관리 조례 일부개정안 발의.</p>
+      </div>
+    </div>
+
+    <div class="hl-box anim-in">
+      군의원 공약의 핵심 가치: <strong>조례 제정권 + 예산 심의권</strong>을 활용해 도지사·군수 공약을 실질적 생활 혜택으로 <strong>번역</strong>하는 역할. 특히 대중교통비 지원은 전주 통근 청년의 실질 가처분 소득에 직결됩니다.
+    </div>
+  </div>
+
+  <!-- ════ SLIDE 6: 비교표 ════ -->
+  <div class="slide" id="s6">
+    <div class="label anim-in">종합 비교</div>
+    <h2 class="anim-in">후보별 정책 매트릭스</h2>
+    <div class="divider anim-in"></div>
+    <div class="table-wrap anim-in">
+      <table>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>일자리 / 창업</th>
+            <th>소득 / 현금 지원</th>
+            <th>주거 / 정주</th>
+            <th>돌봄 / 의료</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>이원택 <span style="display:block;font-size:11px;color:var(--muted);">도지사/민주</span></td>
+            <td>성장공사·스타기업 100개·청년채용 의무화</td>
+            <td>일자리 재투자 간접 지원</td>
+            <td>RE100산단 배후 거점</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>양정무 <span style="display:block;font-size:11px;color:var(--muted);">도지사/국힘</span></td>
+            <td>에너지허브 기술인력</td>
+            <td>신생아 1억, 민생지원금 200만</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>김관영 <span style="display:block;font-size:11px;color:var(--muted);">도지사/무소속</span></td>
+            <td>AI인재 1만·CEO 1,000·스마트업패키지</td>
+            <td>청년 정착 패키지 (주거+자산)</td>
+            <td>청년 정착 패키지</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>유희태 <span style="display:block;font-size:11px;color:var(--muted);">군수/민주</span></td>
+            <td>행정인턴십·자격시험 응시료</td>
+            <td>햇빛연금마을·고유가지원 30만</td>
+            <td>청년친화도시 지정</td>
+            <td>산후조리원·365돌봄·남성육아휴직</td>
+          </tr>
+          <tr>
+            <td>국영석 <span style="display:block;font-size:11px;color:var(--muted);">군수/무소속</span></td>
+            <td>수소산단 맞춤 인재·창업밸리·디저트산업</td>
+            <td>완주형 탄소연금</td>
+            <td>1인 가구센터·청년 주거복지</td>
+            <td>공공의료원 (응급+소아+분만)</td>
+          </tr>
+          <tr>
+            <td>최광호 <span style="display:block;font-size:11px;color:var(--muted);">군의원/민주</span></td>
+            <td>자격시험 응시료 조례·AI교육</td>
+            <td>대중교통비 지원</td>
+            <td>청년센터 강화</td>
+            <td>산후조리비 확대</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════ SLIDE 7: 3축 ════ -->
+  <div class="slide" id="s7">
+    <div class="label anim-in">정책 시사점</div>
+    <h2 class="anim-in">청년 정책의 <span class="accent">3대 핵심 축</span></h2>
+    <div class="divider anim-in"></div>
+    <div class="axis-row anim-in">
+      <div class="axis-block axis-a">
+        <div class="axis-icon">💼</div>
+        <h3>일자리<br><span class="green-accent" style="font-size:13px;">산업 유치 + 창업 지원</span></h3>
+        <p>수소국가산단·피지컬AI·RE100 산단 → 청년 채용 쿼터 연계 필수. 도지사 성과가 완주군 내부로 흘러들어야 실질 효과.</p>
+      </div>
+      <div class="axis-block axis-b">
+        <div class="axis-icon">🏠</div>
+        <h3>주거 + 이동성<br><span style="color:var(--yellow-soft); font-size:13px;">교통비 + 독립 가구</span></h3>
+        <p>1인 가구 증가 대응. 전주 통근 청년의 대중교통비 실질 부담 경감. 독립 주거 복지와 생활SOC 결합.</p>
+      </div>
+      <div class="axis-block axis-c">
+        <div class="axis-icon">🍼</div>
+        <h3>생애 돌봄망<br><span style="color:#7EC8FF; font-size:13px;">의료 + 육아 + 교육</span></h3>
+        <p>공공의료원(소아·분만)·산후조리비·남성 육아휴직·AI미래교육. 가족 동반 정착의 실질 안전망.</p>
+      </div>
+    </div>
+
+    <div class="label anim-in" style="margin-top:28px;">광역 → 기초 → 기초의회 연계 구조</div>
+    <div class="layer-stack anim-in">
+      <div class="layer layer-1">
+        <div class="layer-icon">🌐</div>
+        <div class="layer-content">
+          <h3>도지사 — 거시적 동력 장치</h3>
+          <p>산단 유치·펀드 조성·AI인재 플랫폼 → 일자리 총량 결정</p>
+        </div>
+      </div>
+      <div class="layer layer-2">
+        <div class="layer-icon">🏛</div>
+        <div class="layer-content">
+          <h3>군수 — 미시적 전달 경로</h3>
+          <p>인턴십·연금·주거·돌봄 → 청년 일상 밀착 수혜 배분</p>
+        </div>
+      </div>
+      <div class="layer layer-3">
+        <div class="layer-icon">📜</div>
+        <div class="layer-content">
+          <h3>군의원 — 조례 번역 레이어</h3>
+          <p>응시료·교통비·청년센터 조례 → 가처분 소득 실질 증대</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ SLIDE 8: DISCUSSION ════ -->
+  <div class="slide" id="s8">
+    <div class="label anim-in">토론</div>
+    <h2 class="anim-in">함께 이야기해 봅시다</h2>
+    <div class="divider anim-in"></div>
+    <p class="anim-in" style="color:var(--muted); font-size:13px; margin-bottom:4px;">아래 질문을 클릭해 토론을 시작해보세요.</p>
+    <div class="q-list anim-in">
+      <div class="q-item">
+        <div class="q-num">01</div>
+        <div class="q-text">
+          <strong>광역-기초 연계의 실효성</strong>
+          도지사의 기업 유치 성과가 완주군 청년 채용으로 이어지려면 어떤 제도적 장치가 필요할까요? '채용 쿼터제'는 현실적인 방안인가요?
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">02</div>
+        <div class="q-text">
+          <strong>기본소득형 연금 — 지속 가능한가?</strong>
+          햇빛연금(태양광 수익)과 탄소연금(탄소배출권)은 세금 없이 청년에게 정기 소득을 줄 수 있을까요? 재원 규모와 분배 범위가 관건입니다.
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">03</div>
+        <div class="q-text">
+          <strong>직접 지원 vs. 인프라 투자</strong>
+          양정무 후보의 '신생아 1억' 같은 직접 현금 지원과 이원택·김관영의 산업 인프라 투자 — 완주 청년에게 어떤 방식이 더 효과적일까요?
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">04</div>
+        <div class="q-text">
+          <strong>전주 통근 청년 문제</strong>
+          완주에 살지만 전주로 통근하는 청년이 많습니다. 대중교통비 지원, 청년센터 강화만으로 완주 정착 유인이 될 수 있을까요?
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">05</div>
+        <div class="q-text">
+          <strong>청년정책협의체 활성화</strong>
+          「완주군 청년기본조례」 제13조의 협의체가 실질적으로 작동하려면 무엇이 바뀌어야 할까요? 청년 당사자는 어떤 역할을 해야 할까요?
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ SLIDE 9: CLOSING ════ -->
+  <div class="slide" id="s9">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="label anim-in">결론</div>
+      <h2 class="anim-in">청년 정책 실현의 <span class="accent">유일한 열쇠</span></h2>
+      <div class="divider anim-in"></div>
+      <p class="anim-in" style="font-size:clamp(14px,2vw,17px); line-height:1.9; max-width:700px; color:rgba(242,237,228,0.85);">
+        제9회 지방선거에서 도출된 완주군 청년 공약은 <strong class="accent">일자리 · 주거이동성 · 생애돌봄</strong>의 3축을 향해 수렴하고 있습니다. 당선 이후 임기 초기부터 <strong style="color:var(--white);">청년정책협의체를 전면 활성화</strong>하여 광역·기초·기초의회 간 예산 정합성을 맞추고 이행을 정밀 모니터링해야 합니다.
+      </p>
+      <p class="anim-in" style="margin-top:20px; font-size:clamp(14px,2vw,17px); line-height:1.9; max-width:700px; color:rgba(242,237,228,0.85);">
+        청년 정책의 성공적 실현만이 완주군이 직면한 <strong style="color:var(--white);">지역 소멸의 고리를 끊고</strong> 전북의 핵심 자립형 도농복합도시로 도약할 수 있는 경로입니다.
+      </p>
+      <div class="stat-row anim-in" style="margin-top:32px;">
+        <div class="stat-box" style="border-color:rgba(95,216,122,0.3);">
+          <div class="val" style="color:#5FD87A;">3</div>
+          <div class="val-label">정책 핵심 축</div>
+        </div>
+        <div class="stat-box" style="border-color:rgba(255,201,38,0.3);">
+          <div class="val">6</div>
+          <div class="val-label">비교 후보</div>
+        </div>
+        <div class="stat-box" style="border-color:rgba(168,85,247,0.3);">
+          <div class="val" style="color:#D4A8FF;">3</div>
+          <div class="val-label">행정 계층 연계</div>
+        </div>
+        <div class="stat-box" style="border-color:rgba(59,130,246,0.3);">
+          <div class="val" style="color:#7EC8FF;">5</div>
+          <div class="val-label">토론 포인트</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-num" style="font-size:clamp(60px,14vw,160px); right:-10px; bottom:60px; color:rgba(255,201,38,0.05);">완주</div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ─── NAVIGATION ─── -->
+<nav id="nav">
+  <button class="nav-btn" id="prev">◀ 이전</button>
+  <div id="dots"></div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span id="slide-counter">1 / 9</span>
+    <button class="nav-btn" id="next">다음 ▶</button>
+  </div>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.getElementById('dots');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const counter = document.getElementById('slide-counter');
+  const progressBar = document.getElementById('progress-bar');
+  const total = slides.length;
+  let cur = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.addEventListener('click', () => go(i));
+    dots.appendChild(d);
+  });
+
+  function go(n) {
+    if (n === cur) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('exit');
+    const prev = cur;
+    setTimeout(() => slides[prev].classList.remove('exit'), 400);
+    cur = n;
+    slides[cur].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+    counter.textContent = `${cur + 1} / ${total}`;
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    progressBar.style.width = `${((cur + 1) / total) * 100}%`;
+    // scroll to top
+    slides[cur].scrollTop = 0;
+  }
+
+  prevBtn.addEventListener('click', () => cur > 0 && go(cur - 1));
+  nextBtn.addEventListener('click', () => cur < total - 1 && go(cur + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { if (cur < total - 1) go(cur + 1); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { if (cur > 0) go(cur - 1); }
+  });
+
+  // Touch / swipe
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) {
+      if (dx < 0 && cur < total - 1) go(cur + 1);
+      if (dx > 0 && cur > 0) go(cur - 1);
+    }
+  }, { passive: true });
+
+  // Init
+  prevBtn.disabled = true;
+  progressBar.style.width = `${(1 / total) * 100}%`;
+</script>
+</body>
+</html>
